@@ -1,0 +1,45 @@
+services:
+  # ===================================================================
+  # 1. DATABASE (MongoDB)
+  # ===================================================================
+  mongodb:
+    image: mongo:6.0
+    container_name: mern_mongodb
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - mern_network
+
+  # ===================================================================
+  # 2. BACKEND (Express + JavaScript/pnpm)
+  # ===================================================================
+  backend:
+    build:
+      context: .          # docker-compose.yml IS inside Backend_Radis, so "." = Backend_Radis
+      dockerfile: Dockerfile
+      target: development
+    container_name: mern_backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app             # Mount the Backend_Radis folder into /app (hot-reload)
+      - /app/node_modules  # Protect container's node_modules from being overwritten
+    env_file:
+      - .env               # .env lives in the same folder as docker-compose.yml
+    depends_on:
+      - mongodb
+    networks:
+      - mern_network
+
+# =====================================================================
+# VOLUMES (The Storage Units)
+# =====================================================================
+volumes:
+  mongo_data:
+
+# =====================================================================
+# NETWORKS (The Wires)
+# =====================================================================
+networks:
+  mern_network:
+    driver: bridge
